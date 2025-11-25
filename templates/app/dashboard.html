@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - WHB Site Manager</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-blue-600 text-white p-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center">
+                <i class="fas fa-hard-hat text-2xl mr-3"></i>
+                <h1 class="text-xl font-bold">WHB Site Manager</h1>
+            </div>
+            <div class="flex items-center space-x-4">
+                <span>Welcome, {{ user.username }} ({{ user.role|default:"User" }})</span>
+                <a href="{% url 'app:logout' %}" class="bg-blue-700 px-4 py-2 rounded-lg hover:bg-blue-800 transition-colors">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mx-auto mt-6 p-4">
+        <h1 class="text-3xl font-bold text-gray-900 mb-8">Dashboard Overview</h1>
+        
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500">
+                <div class="flex items-center">
+                    <i class="fas fa-building text-blue-500 text-2xl mr-4"></i>
+                    <div>
+                        <p class="text-sm text-gray-600">Total Projects</p>
+                        <p class="text-2xl font-bold">{{ total_projects }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-500">
+                <div class="flex items-center">
+                    <i class="fas fa-hard-hat text-green-500 text-2xl mr-4"></i>
+                    <div>
+                        <p class="text-sm text-gray-600">Running Projects</p>
+                        <p class="text-2xl font-bold">{{ running_projects }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-yellow-500">
+                <div class="flex items-center">
+                    <i class="fas fa-users text-yellow-500 text-2xl mr-4"></i>
+                    <div>
+                        <p class="text-sm text-gray-600">Total Labour</p>
+                        <p class="text-2xl font-bold">{{ total_labours }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="bg-white p-6 rounded-xl shadow-sm mb-8">
+            <h2 class="text-xl font-semibold mb-4">Quick Actions</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <a href="{% url 'app:project_create' %}" class="p-4 bg-blue-50 rounded-lg text-center hover:bg-blue-100 transition-colors border border-blue-200">
+                    <i class="fas fa-plus-circle text-blue-600 text-2xl mb-2"></i>
+                    <p class="text-sm font-medium text-blue-800">Add Project</p>
+                </a>
+                <a href="{% url 'app:project_list' %}" class="p-4 bg-green-50 rounded-lg text-center hover:bg-green-100 transition-colors border border-green-200">
+                    <i class="fas fa-list text-green-600 text-2xl mb-2"></i>
+                    <p class="text-sm font-medium text-green-800">View Projects</p>
+                </a>
+                <a href="#" class="p-4 bg-yellow-50 rounded-lg text-center hover:bg-yellow-100 transition-colors border border-yellow-200">
+                    <i class="fas fa-clipboard-list text-yellow-600 text-2xl mb-2"></i>
+                    <p class="text-sm font-medium text-yellow-800">Daily Reports</p>
+                </a>
+                <a href="#" class="p-4 bg-purple-50 rounded-lg text-center hover:bg-purple-100 transition-colors border border-purple-200">
+                    <i class="fas fa-users text-purple-600 text-2xl mb-2"></i>
+                    <p class="text-sm font-medium text-purple-800">Labour Management</p>
+                </a>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="bg-white p-6 rounded-xl shadow-sm">
+            <h2 class="text-xl font-semibold mb-4">Recent Activity</h2>
+            {% if recent_reports %}
+                <div class="space-y-3">
+                    {% for report in recent_reports %}
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div>
+                            <p class="font-medium">{{ report.project.name }}</p>
+                            <p class="text-sm text-gray-600">{{ report.report_date }} - {{ report.work_done|truncatewords:8 }}</p>
+                        </div>
+                        <span class="text-sm text-gray-500">{{ report.masons }} M, {{ report.helpers }} H</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-gray-500 text-center py-4">No recent activity</p>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

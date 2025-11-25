@@ -1,0 +1,214 @@
+{% extends 'app/base.html' %}
+
+{% block title %}{{ project.name }}{% endblock %}
+{% block header_title %}{{ project.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto">
+    <!-- Project Header -->
+    <div class="bg-white rounded-xl shadow-sm p-6 mb-6">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center">
+            <div>
+                <div class="flex items-center space-x-4 mb-4">
+                    <span class="inline-block px-4 py-2 text-sm font-semibold rounded-full 
+                        {% if project.status == 'running' %}bg-green-100 text-green-800
+                        {% elif project.status == 'completed' %}bg-gray-100 text-gray-800
+                        {% elif project.status == 'planning' %}bg-blue-100 text-blue-800
+                        {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                        {{ project.status|title }}
+                    </span>
+                    <span class="text-gray-600 font-mono">{{ project.project_code }}</span>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-900">{{ project.name }}</h1>
+                <p class="text-gray-600 mt-2">{{ project.site_address }}</p>
+            </div>
+            <div class="flex space-x-3 mt-4 lg:mt-0">
+                <a href="{% url 'app:project_update' project.pk %}" class="inline-flex items-center px-4 py-2 bg-yellow-500 text-white rounded-lg hover:bg-yellow-600 transition-colors">
+                    <i class="fas fa-edit mr-2"></i>Edit
+                </a>
+                <a href="{% url 'app:dailyreport_create' %}" class="inline-flex items-center px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition-colors">
+                    <i class="fas fa-plus mr-2"></i>Add Report
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Project Information -->
+        <div class="lg:col-span-2 space-y-6">
+            <!-- Client & Site Info -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h3 class="text-xl font-semibold text-gray-900 mb-4">Project Details</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500 mb-3">CLIENT INFORMATION</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center">
+                                <i class="fas fa-user text-gray-400 w-5 mr-3"></i>
+                                <div>
+                                    <p class="font-medium text-gray-900">{{ project.client_name }}</p>
+                                    <p class="text-sm text-gray-600">Client</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-phone text-gray-400 w-5 mr-3"></i>
+                                <div>
+                                    <p class="font-medium text-gray-900">{{ project.client_mobile }}</p>
+                                    <p class="text-sm text-gray-600">Mobile</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 class="text-sm font-medium text-gray-500 mb-3">SITE INFORMATION</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center">
+                                <i class="fas fa-hard-hat text-gray-400 w-5 mr-3"></i>
+                                <div>
+                                    <p class="font-medium text-gray-900">{{ project.site_incharge.get_full_name|default:project.site_incharge.username }}</p>
+                                    <p class="text-sm text-gray-600">Site Incharge</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center">
+                                <i class="fas fa-ruler-combined text-gray-400 w-5 mr-3"></i>
+                                <div>
+                                    <p class="font-medium text-gray-900">{{ project.plot_size }} {{ project.plot_unit }}</p>
+                                    <p class="text-sm text-gray-600">Plot Size</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Financial Information -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h3 class="text-xl font-semibold text-gray-900 mb-4">Financial Details</h3>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="text-center p-4 bg-blue-50 rounded-lg">
+                        <p class="text-2xl font-bold text-blue-600">₹{{ project.contract_amount }}</p>
+                        <p class="text-sm text-gray-600 mt-1">Contract Amount</p>
+                    </div>
+                    <div class="text-center p-4 bg-green-50 rounded-lg">
+                        <p class="text-2xl font-bold text-green-600">₹{{ project.advance_received }}</p>
+                        <p class="text-sm text-gray-600 mt-1">Advance Received</p>
+                    </div>
+                    <div class="text-center p-4 bg-purple-50 rounded-lg">
+                        <p class="text-2xl font-bold text-purple-600">₹{{ project.contract_amount|add:project.advance_received|default:0 }}</p>
+                        <p class="text-sm text-gray-600 mt-1">Balance</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Daily Reports -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-semibold text-gray-900">Recent Daily Reports</h3>
+                    <a href="{% url 'app:dailyreport_create' %}" class="text-blue-600 hover:text-blue-800 text-sm font-medium">
+                        <i class="fas fa-plus mr-1"></i>New Report
+                    </a>
+                </div>
+                
+                {% if project.daily_reports.all %}
+                    <div class="space-y-4">
+                        {% for report in project.daily_reports.all|slice:":5" %}
+                        <div class="border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-sm font-medium text-gray-900">{{ report.report_date }}</span>
+                                <span class="px-2 py-1 bg-blue-100 text-blue-800 text-xs rounded-full">
+                                    {{ report.masons }} M, {{ report.helpers }} H
+                                </span>
+                            </div>
+                            <p class="text-gray-700 mb-3">{{ report.work_done|truncatewords:20 }}</p>
+                            {% if report.problems %}
+                            <div class="flex items-start text-sm">
+                                <i class="fas fa-exclamation-triangle text-yellow-500 mt-0.5 mr-2"></i>
+                                <p class="text-yellow-700">{{ report.problems|truncatewords:10 }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8">
+                        <i class="fas fa-clipboard-list text-4xl text-gray-300 mb-4"></i>
+                        <p class="text-gray-600">No daily reports yet.</p>
+                        <a href="{% url 'app:dailyreport_create' %}" class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors mt-2">
+                            <i class="fas fa-plus mr-2"></i>Create First Report
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="space-y-6">
+            <!-- Timeline -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Project Timeline</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 bg-green-500 rounded-full mr-3"></div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">Start Date</p>
+                            <p class="text-sm text-gray-600">{{ project.start_date|default:"Not set" }}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="w-3 h-3 bg-blue-500 rounded-full mr-3"></div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-900">Target Completion</p>
+                            <p class="text-sm text-gray-600">{{ project.target_completion_date|default:"Not set" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Approvals -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Approvals</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-700">Panchayat Approval</span>
+                        <span class="{% if project.panchayat_approval %}text-green-600{% else %}text-red-600{% endif %}">
+                            {% if project.panchayat_approval %}<i class="fas fa-check-circle"></i>{% else %}<i class="fas fa-times-circle"></i>{% endif %}
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-700">KSEB Approval</span>
+                        <span class="{% if project.kseb_approval %}text-green-600{% else %}text-red-600{% endif %}">
+                            {% if project.kseb_approval %}<i class="fas fa-check-circle"></i>{% else %}<i class="fas fa-times-circle"></i>{% endif %}
+                        </span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-sm text-gray-700">Water Approval</span>
+                        <span class="{% if project.water_approval %}text-green-600{% else %}text-red-600{% endif %}">
+                            {% if project.water_approval %}<i class="fas fa-check-circle"></i>{% else %}<i class="fas fa-times-circle"></i>{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="bg-white rounded-xl shadow-sm p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Quick Stats</h3>
+                <div class="space-y-3">
+                    <div class="flex justify-between">
+                        <span class="text-sm text-gray-600">Total Reports</span>
+                        <span class="text-sm font-medium">{{ project.daily_reports.count }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-sm text-gray-600">Building Type</span>
+                        <span class="text-sm font-medium">{{ project.building_type|default:"Not specified" }}</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-sm text-gray-600">Architect</span>
+                        <span class="text-sm font-medium">{{ project.architect_name|default:"Not specified" }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
